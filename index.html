@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Appa</title>
+
+<style>
+body {
+  margin: 0;
+  background: linear-gradient(135deg, #0f3d3e, #1f6f78, #e8f6f3);
+  font-family: "Segoe UI", cursive;
+  overflow: hidden;
+  color: #ffffff;
+}
+
+/* Pages */
+.page {
+  display: none;
+  height: 100vh;
+  width: 100%;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  text-align: center;
+  padding: 20px;
+}
+.active { display: flex; }
+
+/* Buttons */
+.nav-buttons {
+  position: absolute;
+  bottom: 25px;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 25px;
+}
+#page1 .nav-buttons {
+  justify-content: center;
+}
+
+button {
+  padding: 10px 22px;
+  border-radius: 30px;
+  border: 1px solid #ffffff;
+  background: transparent;
+  color: #ffffff;
+  font-size: 14px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+button:hover {
+  background: #ffffff;
+  color: #0f3d3e;
+}
+
+/* Text */
+.text {
+  max-width: 90%;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+/* Video */
+video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: black;
+}
+</style>
+</head>
+
+<body>
+
+<!-- AUDIO -->
+<audio id="bgMusic" loop>
+  <source src="audio.mpeg" type="audio/mpeg">
+</audio>
+
+<!-- PAGE 1 -->
+<div class="page active" id="page1">
+  <h2>
+    The man who never asked for attention…<br>
+    but deserves everything.
+  </h2>
+  <p>This is for him.</p>
+
+  <div class="nav-buttons">
+    <button onclick="nextPage(2)">Next →</button>
+  </div>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page" id="page2">
+  <p id="typingText" class="text"></p>
+
+  <div class="nav-buttons">
+    <button onclick="prevPage(1)">← Back</button>
+    <button onclick="nextPage(3)">Next →</button>
+  </div>
+</div>
+
+<!-- PAGE 3 -->
+<div class="page" id="page3">
+  <video id="video">
+    <source src="vdo.mp4" type="video/mp4">
+  </video>
+
+  <div class="nav-buttons">
+    <button onclick="prevPage(2)">← Back</button>
+    <button onclick="goToFinal()">Next →</button>
+  </div>
+</div>
+
+<!-- PAGE 4 -->
+<div class="page" id="page4">
+  <p id="finalText" class="text"></p>
+
+  <div class="nav-buttons">
+    <button onclick="prevPage(3)">← Back</button>
+  </div>
+</div>
+
+<script>
+
+const audio = document.getElementById("bgMusic");
+
+/* AUDIO START */
+window.onload = function() {
+  audio.volume = 0.2;
+  audio.play().catch(() => {
+    document.body.addEventListener("click", () => audio.play(), { once: true });
+  });
+};
+
+/* NAVIGATION */
+function showPage(page){
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page'+page).classList.add('active');
+}
+
+function nextPage(page){
+  showPage(page);
+  if(page === 2) startTyping();
+  if(page === 3) startVideo();
+}
+
+function prevPage(page){
+  showPage(page);
+}
+
+/* PAGE 2 TYPING */
+const text = `You never showed how hard life was, but you made mine feel easy. You stood strong, even when things weren’t okay. Every silent sacrifice you made became the reason I stand today. I may not say this often… but you are my strength, my peace, and my home. The man who built my world with silent sacrifices and endless love.`;
+let index = 0;
+
+function startTyping(){
+  let el = document.getElementById("typingText");
+  el.innerHTML = "";
+  index = 0;
+
+  function type(){
+    if(index < text.length){
+      el.innerHTML += text.charAt(index);
+      index++;
+      setTimeout(type, 35);
+    }
+  }
+  type();
+}
+
+/* VIDEO */
+function startVideo(){
+  let v = document.getElementById("video");
+
+  audio.pause();
+  audio.currentTime = 0;
+
+  v.currentTime = 0;
+  v.play();
+
+  v.onended = () => goToFinal();
+}
+
+/* NEXT FROM VIDEO */
+function goToFinal(){
+  let v = document.getElementById("video");
+
+  v.pause();
+  v.currentTime = 0;
+
+  showPage(4);
+  startFinalTyping();
+  fadeInAudio();
+}
+
+/* FINAL TEXT */
+const finalSentence = `I don’t know if I’ve ever really said this to you properly…
+
+But everything I am today… it’s because of you.
+
+You never told me how hard things were,
+you never showed me when you were tired…
+you just made sure I was okay.
+
+Even when life wasn’t easy for you,
+you made it feel easy for me.
+
+I didn’t understand it then…
+I didn’t see what you were going through…
+but now I do.
+
+And it hurts a little knowing
+how much you did for me silently.
+
+I may not say this often,
+I may not show it properly…
+
+but I feel it every single day.
+
+I’m safe because of you.
+I’m strong because of you.
+I am me… because of you.`;
+const endingLine = "Love you, Pa.";
+
+function startFinalTyping(){
+  let el = document.getElementById("finalText");
+  el.innerHTML = "";
+  let i = 0;
+
+  function type(){
+    if(i < finalSentence.length){
+      el.innerHTML += finalSentence.charAt(i);
+      i++;
+      setTimeout(type, 40);
+    } else {
+      setTimeout(()=>{
+        el.innerHTML += "<br><br><b>"+endingLine+"</b>";
+      },800);
+    }
+  }
+  type();
+}
+
+/* AUDIO FADE */
+function fadeInAudio(){
+  audio.volume = 0;
+  audio.play();
+
+  let fade = setInterval(()=>{
+    if(audio.volume < 0.2){
+      audio.volume += 0.02;
+    } else clearInterval(fade);
+  },120);
+}
+
+</script>
+
+</body>
+</html>
